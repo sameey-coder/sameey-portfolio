@@ -143,15 +143,76 @@
   }
 }
 
-@layer utilities {
-  .cursor-accent {
-    will-change: transform;
+@keyframes sculpture-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
   }
+  50% {
+    transform: translate3d(-12px, 9px, 0) rotate(-0.8deg);
+  }
+}
+
+@keyframes sculpture-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(10px, -12px, 0) rotate(0.9deg);
+  }
+}
+
+@keyframes sculpture-drift-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(-7px, -6px, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes sculpture-shards {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-6px, 8px, 0);
+  }
+}
+
+.sculpture-drift-a {
+  animation: sculpture-drift-a 19s ease-in-out infinite;
+  transform-origin: 70% 30%;
+}
+
+.sculpture-drift-b {
+  animation: sculpture-drift-b 25s ease-in-out infinite;
+  transform-origin: 65% 45%;
+}
+
+.sculpture-drift-c {
+  animation: sculpture-drift-c 22s ease-in-out infinite;
+}
+
+.sculpture-shards {
+  animation: sculpture-shards 28s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .sculpture-drift-a,
+  .sculpture-drift-b,
+  .sculpture-drift-c,
+  .sculpture-shards {
+    animation: none;
   }
 }
 

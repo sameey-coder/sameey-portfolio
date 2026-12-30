@@ -1,114 +1,158 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useIsTouchDevice, usePrefersReducedMotion } from '../../hooks/useMediaQuery'
 
 const INTERACTIVE_SELECTOR =
   'a, button, [role="button"], [data-cursor="pointer"], input[type="submit"]'
-
-const TEXT_SELECTOR =
-  'input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"], [data-cursor="text"]'
+const MAX_POINTS = 28
 
 export default function CustomCursor() {
+  const canvasRef = useRef(null)
   const isTouch = useIsTouchDevice()
   const reducedMotion = usePrefersReducedMotion()
-  const accentRef = useRef(null)
-  const visible = useRef(false)
-  const [mode, setMode] = useState('default')
-  const [hidden, setHidden] = useState(true)
 
   useEffect(() => {
-    if (isTouch) return undefined
+    if (isTouch || reducedMotion) return undefined
+    const canvas = canvasRef.current
+    if (!canvas) return undefined
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return undefined
 
-    const accent = accentRef.current
-    if (!accent) return undefined
+    let raf = 0
+    let dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const target = { x: -100, y: -100 }
+    const head = { x: -100, y: -100 }
+    let hasTarget = false
+    let interactive = false
+    let speed = 0
+    let lastMove = 0
+    const points = []
 
-    const show = () => {
-      if (!visible.current) {
-        visible.current = true
-        setHidden(false)
-      }
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = Math.floor(window.innerWidth * dpr)
+      canvas.height = Math.floor(window.innerHeight * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
+    resize()
 
-    const hide = () => {
-      visible.current = false
-      setHidden(true)
-    }
-
-    const resolveMode = (target) => {
-      if (!(target instanceof Element)) return 'default'
-      const labeled = target.closest('[data-cursor]')
-      if (labeled) {
-        const value = labeled.getAttribute('data-cursor')
-        if (value === 'view') return 'view'
-        if (value === 'text') return 'text'
-        if (value === 'pointer') return 'pointer'
-      }
-      if (target.closest(TEXT_SELECTOR)) return 'text'
-      if (target.closest(INTERACTIVE_SELECTOR)) return 'pointer'
-      return 'default'
-    }
-
-    let currentMode = 'default'
     const onMove = (e) => {
       if (e.pointerType && e.pointerType !== 'mouse') return
-      const next = resolveMode(e.target)
-      const interactive = e.target instanceof Element && e.target.closest(INTERACTIVE_SELECTOR)
-      const offset = interactive ? 9 : 12
-      const rotate = next !== 'view' && next !== 'text' ? ' rotate(45deg)' : ''
-      accent.style.transform = `translate3d(${e.clientX + offset}px, ${e.clientY + offset}px, 0) translate(-50%, -50%)${rotate}`
-      show()
-      if (next !== currentMode) {
-        currentMode = next
-        setMode(next)
+      if (!hasTarget) {
+        head.x = e.clientX
+        head.y = e.clientY
+        hasTarget = true
       }
+      target.x = e.clientX
+      target.y = e.clientY
+      interactive =
+        e.target instanceof Element &&
+        Boolean(e.target.closest(INTERACTIVE_SELECTOR))
+      lastMove = performance.now()
+      if (!raf) raf = requestAnimationFrame(tick)
     }
 
-    const onLeave = () => hide()
+    const onLeave = () => {
+      hasTarget = false
+      points.length = 0
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
+    }
+
+    function tick(now) {
+      raf = 0
+      if (!hasTarget) return
+
+      const dx = target.x - head.x
+      const dy = target.y - head.y
+      const dist = Math.hypot(dx, dy)
+      head.x += dx * 0.42
+      head.y += dy * 0.42
+      const targetSpeed = Math.min(dist / 32, 1.8)
+      speed += (targetSpeed - speed) * 0.22
+
+      points.unshift({ x: head.x, y: head.y, t: now })
+      const maxAge = 180 + speed * 190
+      while (
+        points.length > MAX_POINTS ||
+        (points.length && now - points[points.length - 1].t > maxAge)
+      ) {
+        points.pop()
+      }
+
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
+
+      if (points.length > 2) {
+        const tail = points[points.length - 1]
+        const boost = interactive ? 1.35 : 1
+        const grad = ctx.createLinearGradient(head.x, head.y, tail.x, tail.y)
+        grad.addColorStop(0, `rgba(196, 181, 253, ${0.55 * boost})`)
+        grad.addColorStop(0.35, `rgba(139, 92, 246, ${0.36 * boost})`)
+        grad.addColorStop(1, 'rgba(96, 165, 250, 0)')
+
+        const left = []
+        const right = []
+        const baseWidth = (2.6 + speed * 2.4) * boost
+        for (let i = 0; i < points.length; i += 1) {
+          const p = points[i]
+          const prev = points[Math.max(0, i - 1)]
+          const next = points[Math.min(points.length - 1, i + 1)]
+          let tx = next.x - prev.x
+          let ty = next.y - prev.y
+          const len = Math.hypot(tx, ty) || 1
+          tx /= len
+          ty /= len
+          const nx = -ty
+          const ny = tx
+          const t = i / (points.length - 1)
+          const age = 1 - Math.min((now - p.t) / maxAge, 1)
+          const width = baseWidth * Math.pow(1 - t, 1.45) * (0.35 + age * 0.65)
+          left.push({ x: p.x + nx * width, y: p.y + ny * width })
+          right.push({ x: p.x - nx * width, y: p.y - ny * width })
+        }
+
+        ctx.beginPath()
+        ctx.moveTo(left[0].x, left[0].y)
+        for (let i = 1; i < left.length; i += 1) ctx.lineTo(left[i].x, left[i].y)
+        for (let i = right.length - 1; i >= 0; i -= 1) {
+          ctx.lineTo(right[i].x, right[i].y)
+        }
+        ctx.closePath()
+        ctx.fillStyle = grad
+        ctx.fill()
+
+        ctx.beginPath()
+        ctx.moveTo(points[0].x, points[0].y)
+        for (let i = 1; i < points.length; i += 1) {
+          ctx.lineTo(points[i].x, points[i].y)
+        }
+        ctx.strokeStyle = `rgba(167, 139, 250, ${0.22 * boost})`
+        ctx.lineWidth = 0.8
+        ctx.stroke()
+      }
+
+      if (dist > 0.4 || now - lastMove < maxAge) {
+        raf = requestAnimationFrame(tick)
+      }
+    }
 
     window.addEventListener('pointermove', onMove, { passive: true })
     document.documentElement.addEventListener('mouseleave', onLeave)
+    window.addEventListener('resize', resize)
 
     return () => {
+      cancelAnimationFrame(raf)
       window.removeEventListener('pointermove', onMove)
       document.documentElement.removeEventListener('mouseleave', onLeave)
+      window.removeEventListener('resize', resize)
     }
-  }, [isTouch])
+  }, [isTouch, reducedMotion])
 
-  if (isTouch) return null
-
-  const isView = mode === 'view'
-  const isPointer = mode === 'pointer'
-  const isText = mode === 'text'
-
-  const size = isView ? 34 : isPointer ? 16 : isText ? 12 : 10
-  const shapeClass = isView
-    ? 'rounded-[4px] border border-violet/60 bg-violet/15'
-    : isText
-      ? 'rounded-[2px] border border-violet/45 bg-violet/10'
-      : 'rounded-[3px] border border-violet/50 bg-violet/[0.06]'
+  if (isTouch || reducedMotion) return null
 
   return (
-    <div
+    <canvas
+      ref={canvasRef}
       className="pointer-events-none fixed inset-0 z-[100] hidden md:block"
       aria-hidden="true"
-    >
-      <div
-        ref={accentRef}
-        className={`cursor-accent absolute top-0 left-0 flex items-center justify-center transition-[width,height,background-color,border-color,opacity,border-radius] ${reducedMotion ? 'duration-0' : 'duration-100 ease-out'} ${shapeClass}`}
-        style={{
-          width: size,
-          height: isText ? 16 : isView ? 16 : size,
-          opacity: hidden ? 0 : isPointer || isView ? 0.95 : 0.65,
-        }}
-      >
-        {isView && (
-          <span className="font-mono text-[8px] tracking-[0.14em] text-violet-soft uppercase">
-            View
-          </span>
-        )}
-        {isPointer && (
-          <span className="h-1 w-1 rotate-[-45deg] rounded-full bg-violet-soft" />
-        )}
-      </div>
-    </div>
+    />
   )
 }

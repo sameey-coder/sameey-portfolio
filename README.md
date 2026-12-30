@@ -1,6 +1,6 @@
 # SAMEEY — Samuel Adeyemi Portfolio
 
-Personal developer portfolio for Samuel Adeyemi, built with React, Vite, Tailwind CSS, Framer Motion, React Three Fiber and Simple Icons.
+Personal developer portfolio for Samuel Adeyemi, built with React, Vite, Tailwind CSS, Framer Motion and Simple Icons.
 
 ## Local development
 

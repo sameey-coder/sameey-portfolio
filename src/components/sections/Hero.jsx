@@ -1,10 +1,7 @@
-import { lazy, Suspense } from 'react'
 import { motion } from 'framer-motion'
 import Container from '../layout/Container'
+import LightSculpture from '../hero/LightSculpture'
 import { easeOutExpo } from '../../lib/motion'
-import { useIsTouchDevice, usePrefersReducedMotion } from '../../hooks/useMediaQuery'
-
-const HeroScene = lazy(() => import('../three/HeroScene'))
 
 const reveal = {
   hidden: { opacity: 0, y: 28 },
@@ -42,38 +39,14 @@ function scrollToHash(e, href) {
   }
 }
 
-function HeroFallback() {
-  return (
-    <div className="absolute inset-0" aria-hidden="true">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_65%_45%,rgba(124,58,237,0.35),transparent_70%)]" />
-      <div className="absolute right-[10%] top-1/2 h-[280px] w-[280px] -translate-y-1/2 rounded-full border border-violet/20 bg-violet/[0.06] blur-[1px] sm:h-[380px] sm:w-[380px] lg:h-[480px] lg:w-[480px]">
-        <div className="absolute inset-[18%] rounded-full border border-violet-soft/20" />
-        <div className="absolute inset-[38%] rounded-full bg-violet/20 blur-2xl" />
-      </div>
-      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink to-transparent" />
-    </div>
-  )
-}
-
 export default function Hero() {
-  const isTouch = useIsTouchDevice()
-  const reducedMotion = usePrefersReducedMotion()
-  const showScene = !isTouch && !reducedMotion
-
   return (
     <section
       id="home"
       className="relative min-h-[100svh] overflow-hidden bg-ink pt-[88px] sm:pt-[96px]"
     >
-      {/* 3D scene / fallback */}
       <div className="pointer-events-none absolute inset-0 z-0">
-        {showScene ? (
-          <Suspense fallback={<HeroFallback />}>
-            <HeroScene />
-          </Suspense>
-        ) : (
-          <HeroFallback />
-        )}
+        <LightSculpture />
       </div>
 
       {/* Atmospheric overlays */}
