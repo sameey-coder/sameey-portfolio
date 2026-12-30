@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <radialGradient id="violet" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#7c3aed" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="electric" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="#0a0a0b" />
+  <rect width="1200" height="630" fill="url(#grid)" />
+  <circle cx="920" cy="200" r="320" fill="url(#violet)" />
+  <circle cx="240" cy="560" r="260" fill="url(#electric)" />
+
+  <g transform="translate(950 315)">
+    <circle r="160" fill="none" stroke="#8b5cf6" stroke-opacity="0.22" stroke-width="2" />
+    <circle r="115" fill="none" stroke="#a78bfa" stroke-opacity="0.3" stroke-width="1.5" />
+    <circle r="58" fill="none" stroke="#8b5cf6" stroke-opacity="0.45" stroke-width="2" />
+    <circle r="18" fill="#a78bfa" />
+    <circle r="6" fill="#f5f5f4" />
+    <ellipse rx="190" ry="68" fill="none" stroke="#c4b5fd" stroke-opacity="0.25" stroke-width="1.5" transform="rotate(-28)" />
+  </g>
+
+  <g fill="#f5f5f4" font-family="'Space Grotesk', 'Segoe UI', Arial, sans-serif">
+    <g transform="translate(88 94)">
+      <circle cx="14" cy="14" r="13" fill="none" stroke="#8b5cf6" stroke-opacity="0.6" stroke-width="2" />
+      <circle cx="14" cy="14" r="4" fill="#a78bfa" />
+      <text x="44" y="21" font-size="20" font-weight="600" letter-spacing="6">SAMEEY</text>
+    </g>
+
+    <text x="88" y="292" font-size="76" font-weight="700" letter-spacing="-3">Building for the</text>
+    <text x="88" y="378" font-size="76" font-weight="700" letter-spacing="-3" fill="#a78bfa">digital world<tspan fill="#8b5cf6">.</tspan></text>
+
+    <text x="88" y="446" font-size="26" font-weight="500" fill="#d4d4d8">Samuel Adeyemi — Frontend Developer &amp; Creative Developer</text>
+    <text x="88" y="490" font-size="20" font-weight="400" fill="#a1a1aa">Responsive, interactive web experiences with thoughtful motion.</text>
+
+    <g font-family="'DM Sans', 'Segoe UI', Arial, sans-serif" font-size="15" letter-spacing="1">
+      <rect x="88" y="532" width="94" height="36" rx="18" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.12" />
+      <text x="113" y="555" fill="#a1a1aa">React</text>
+      <rect x="194" y="532" width="134" height="36" rx="18" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.12" />
+      <text x="219" y="555" fill="#a1a1aa">Tailwind CSS</text>
+      <rect x="340" y="532" width="126" height="36" rx="18" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.12" />
+      <text x="365" y="555" fill="#a1a1aa">JavaScript</text>
+      <rect x="478" y="532" width="132" height="36" rx="18" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.12" />
+      <text x="503" y="555" fill="#a1a1aa">Three.js</text>
+    </g>
+  </g>
+</svg>
